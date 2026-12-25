@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  OMP_NUM_THREADS: "4"
+  VECLIB_MAXIMUM_THREADS: "4"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Mypy strict typecheck
+        run: uv run mypy src
+
+      - name: Pytest
+        run: uv run pytest
+
+      - name: Demo and export smoke test
+        run: |
+          uv run llm-quant demo
+          uv run llm-quant export --method smoothquant --bits 4 --group-size 64 --output-dir /tmp/sample_export

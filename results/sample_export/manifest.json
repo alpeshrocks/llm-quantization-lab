@@ -1,0 +1,309 @@
+{
+  "bits": 4,
+  "group_size": 64,
+  "layers": [
+    {
+      "mse": 0.7502581477165222,
+      "name": "blocks.0.attn.q_proj",
+      "scale_key": "blocks__0__attn__q_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__0__attn__q_proj__smooth",
+      "weight_key": "blocks__0__attn__q_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.7343890070915222,
+      "name": "blocks.0.attn.k_proj",
+      "scale_key": "blocks__0__attn__k_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__0__attn__k_proj__smooth",
+      "weight_key": "blocks__0__attn__k_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.6150857210159302,
+      "name": "blocks.0.attn.v_proj",
+      "scale_key": "blocks__0__attn__v_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__0__attn__v_proj__smooth",
+      "weight_key": "blocks__0__attn__v_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.4631625711917877,
+      "name": "blocks.0.attn.o_proj",
+      "scale_key": "blocks__0__attn__o_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__0__attn__o_proj__smooth",
+      "weight_key": "blocks__0__attn__o_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.4839128255844116,
+      "name": "blocks.0.mlp.up_proj",
+      "scale_key": "blocks__0__mlp__up_proj__scale",
+      "shape": [
+        256,
+        128
+      ],
+      "smooth_key": "blocks__0__mlp__up_proj__smooth",
+      "weight_key": "blocks__0__mlp__up_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.16595950722694397,
+      "name": "blocks.0.mlp.down_proj",
+      "scale_key": "blocks__0__mlp__down_proj__scale",
+      "shape": [
+        128,
+        256
+      ],
+      "smooth_key": "blocks__0__mlp__down_proj__smooth",
+      "weight_key": "blocks__0__mlp__down_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.44321510195732117,
+      "name": "blocks.1.attn.q_proj",
+      "scale_key": "blocks__1__attn__q_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__1__attn__q_proj__smooth",
+      "weight_key": "blocks__1__attn__q_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.41952359676361084,
+      "name": "blocks.1.attn.k_proj",
+      "scale_key": "blocks__1__attn__k_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__1__attn__k_proj__smooth",
+      "weight_key": "blocks__1__attn__k_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.4942380487918854,
+      "name": "blocks.1.attn.v_proj",
+      "scale_key": "blocks__1__attn__v_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__1__attn__v_proj__smooth",
+      "weight_key": "blocks__1__attn__v_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.3132435083389282,
+      "name": "blocks.1.attn.o_proj",
+      "scale_key": "blocks__1__attn__o_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__1__attn__o_proj__smooth",
+      "weight_key": "blocks__1__attn__o_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.4012024998664856,
+      "name": "blocks.1.mlp.up_proj",
+      "scale_key": "blocks__1__mlp__up_proj__scale",
+      "shape": [
+        256,
+        128
+      ],
+      "smooth_key": "blocks__1__mlp__up_proj__smooth",
+      "weight_key": "blocks__1__mlp__up_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.16196759045124054,
+      "name": "blocks.1.mlp.down_proj",
+      "scale_key": "blocks__1__mlp__down_proj__scale",
+      "shape": [
+        128,
+        256
+      ],
+      "smooth_key": "blocks__1__mlp__down_proj__smooth",
+      "weight_key": "blocks__1__mlp__down_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.4321439862251282,
+      "name": "blocks.2.attn.q_proj",
+      "scale_key": "blocks__2__attn__q_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__2__attn__q_proj__smooth",
+      "weight_key": "blocks__2__attn__q_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.3529936671257019,
+      "name": "blocks.2.attn.k_proj",
+      "scale_key": "blocks__2__attn__k_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__2__attn__k_proj__smooth",
+      "weight_key": "blocks__2__attn__k_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.3779122531414032,
+      "name": "blocks.2.attn.v_proj",
+      "scale_key": "blocks__2__attn__v_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__2__attn__v_proj__smooth",
+      "weight_key": "blocks__2__attn__v_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.25211605429649353,
+      "name": "blocks.2.attn.o_proj",
+      "scale_key": "blocks__2__attn__o_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__2__attn__o_proj__smooth",
+      "weight_key": "blocks__2__attn__o_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.40253153443336487,
+      "name": "blocks.2.mlp.up_proj",
+      "scale_key": "blocks__2__mlp__up_proj__scale",
+      "shape": [
+        256,
+        128
+      ],
+      "smooth_key": "blocks__2__mlp__up_proj__smooth",
+      "weight_key": "blocks__2__mlp__up_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.168134868144989,
+      "name": "blocks.2.mlp.down_proj",
+      "scale_key": "blocks__2__mlp__down_proj__scale",
+      "shape": [
+        128,
+        256
+      ],
+      "smooth_key": "blocks__2__mlp__down_proj__smooth",
+      "weight_key": "blocks__2__mlp__down_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.38555943965911865,
+      "name": "blocks.3.attn.q_proj",
+      "scale_key": "blocks__3__attn__q_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__3__attn__q_proj__smooth",
+      "weight_key": "blocks__3__attn__q_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.4188459515571594,
+      "name": "blocks.3.attn.k_proj",
+      "scale_key": "blocks__3__attn__k_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__3__attn__k_proj__smooth",
+      "weight_key": "blocks__3__attn__k_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.3888700306415558,
+      "name": "blocks.3.attn.v_proj",
+      "scale_key": "blocks__3__attn__v_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__3__attn__v_proj__smooth",
+      "weight_key": "blocks__3__attn__v_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.2582673728466034,
+      "name": "blocks.3.attn.o_proj",
+      "scale_key": "blocks__3__attn__o_proj__scale",
+      "shape": [
+        128,
+        128
+      ],
+      "smooth_key": "blocks__3__attn__o_proj__smooth",
+      "weight_key": "blocks__3__attn__o_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.48316970467567444,
+      "name": "blocks.3.mlp.up_proj",
+      "scale_key": "blocks__3__mlp__up_proj__scale",
+      "shape": [
+        256,
+        128
+      ],
+      "smooth_key": "blocks__3__mlp__up_proj__smooth",
+      "weight_key": "blocks__3__mlp__up_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.20671598613262177,
+      "name": "blocks.3.mlp.down_proj",
+      "scale_key": "blocks__3__mlp__down_proj__scale",
+      "shape": [
+        128,
+        256
+      ],
+      "smooth_key": "blocks__3__mlp__down_proj__smooth",
+      "weight_key": "blocks__3__mlp__down_proj__weight",
+      "zero_key": null
+    },
+    {
+      "mse": 0.035679303109645844,
+      "name": "lm_head",
+      "scale_key": "lm_head__scale",
+      "shape": [
+        256,
+        128
+      ],
+      "smooth_key": "lm_head__smooth",
+      "weight_key": "lm_head__weight",
+      "zero_key": null
+    }
+  ],
+  "method": "smoothquant",
+  "schema_version": "quant-export/v1",
+  "source_model": "tiny-outlier-lm"
+}

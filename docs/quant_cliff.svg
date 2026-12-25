@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 340" width="860" height="340" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+<rect width="860" height="340" fill="#fafafa" rx="8"/>
+<text x="28" y="28" font-size="14" font-weight="700" fill="#111827">llm-quantization-lab: Synthetic Outlier MSE and Behavioral Cliff</text>
+<text x="28" y="44" font-size="10" fill="#6b7280">Source: results/benchmark.jsonl &amp; results/cliff.jsonl (synthetic tiny PyTorch CPU run)</text>
+<rect x="58" y="58" width="340" height="210" fill="#ffffff" stroke="#d1d5db"/>
+<text x="58" y="50" font-size="11" font-weight="600" fill="#1f2937">4-bit Output MSE (lower is better)</text>
+<rect x="67.2" y="151.3" width="30.1" height="116.7" fill="#6b7280" rx="2"/>
+<text x="82.3" y="147.3" font-size="8.5" text-anchor="middle" fill="#111827">0.580</text>
+<text x="82.3" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">rtn</text>
+<rect x="115.8" y="101.2" width="30.1" height="166.8" fill="#2563eb" rx="2"/>
+<text x="130.9" y="97.2" font-size="8.5" text-anchor="middle" fill="#111827">1.933</text>
+<text x="130.9" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">rtn</text>
+<rect x="164.4" y="190.9" width="30.1" height="77.1" fill="#059669" rx="2"/>
+<text x="179.4" y="186.9" font-size="8.5" text-anchor="middle" fill="#111827">0.224</text>
+<text x="179.4" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">rtn</text>
+<rect x="212.9" y="133.3" width="30.1" height="134.7" fill="#d97706" rx="2"/>
+<text x="228.0" y="129.3" font-size="8.5" text-anchor="middle" fill="#111827">0.894</text>
+<text x="228.0" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">smoothqua</text>
+<rect x="261.5" y="205.5" width="30.1" height="62.5" fill="#7c3aed" rx="2"/>
+<text x="276.6" y="201.5" font-size="8.5" text-anchor="middle" fill="#111827">0.158</text>
+<text x="276.6" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">gptq</text>
+<rect x="310.1" y="239.2" width="30.1" height="28.8" fill="#dc2626" rx="2"/>
+<text x="325.1" y="235.2" font-size="8.5" text-anchor="middle" fill="#111827">0.070</text>
+<text x="325.1" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">awq</text>
+<rect x="358.7" y="142.7" width="30.1" height="125.3" fill="#6b7280" rx="2"/>
+<text x="373.7" y="138.7" font-size="8.5" text-anchor="middle" fill="#111827">0.713</text>
+<text x="373.7" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">quarot</text>
+<rect x="478" y="58" width="340" height="210" fill="#ffffff" stroke="#d1d5db"/>
+<text x="478" y="50" font-size="11" font-weight="600" fill="#1f2937">Tool-Arg Exactness vs Bits (synthetic oracle)</text>
+<line x1="478" y1="268.0" x2="818" y2="268.0" stroke="#f3f4f6"/>
+<text x="472" y="271.0" font-size="8.5" text-anchor="end" fill="#6b7280">0.00</text>
+<line x1="478" y1="215.5" x2="818" y2="215.5" stroke="#f3f4f6"/>
+<text x="472" y="218.5" font-size="8.5" text-anchor="end" fill="#6b7280">0.25</text>
+<line x1="478" y1="163.0" x2="818" y2="163.0" stroke="#f3f4f6"/>
+<text x="472" y="166.0" font-size="8.5" text-anchor="end" fill="#6b7280">0.50</text>
+<line x1="478" y1="110.5" x2="818" y2="110.5" stroke="#f3f4f6"/>
+<text x="472" y="113.5" font-size="8.5" text-anchor="end" fill="#6b7280">0.75</text>
+<line x1="478" y1="58.0" x2="818" y2="58.0" stroke="#f3f4f6"/>
+<text x="472" y="61.0" font-size="8.5" text-anchor="end" fill="#6b7280">1.00</text>
+<text x="502.0" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">2b</text>
+<text x="550.7" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">3b</text>
+<text x="599.3" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">4b</text>
+<text x="794.0" y="282.0" font-size="8.5" text-anchor="middle" fill="#374151">8b</text>
+<circle cx="502.0" cy="268.0" r="3" fill="#6b7280"/>
+<circle cx="550.7" cy="268.0" r="3" fill="#6b7280"/>
+<circle cx="599.3" cy="268.0" r="3" fill="#6b7280"/>
+<circle cx="794.0" cy="58.0" r="3" fill="#6b7280"/>
+<polyline points="502.0,268.0 550.7,268.0 599.3,268.0 794.0,58.0" fill="none" stroke="#6b7280" stroke-width="2"/>
+<rect x="478" y="296" width="10" height="4" fill="#6b7280"/>
+<text x="492" y="301" font-size="8.5" fill="#374151">awq</text>
+<circle cx="502.0" cy="268.0" r="3" fill="#2563eb"/>
+<circle cx="550.7" cy="268.0" r="3" fill="#2563eb"/>
+<circle cx="599.3" cy="268.0" r="3" fill="#2563eb"/>
+<circle cx="794.0" cy="58.0" r="3" fill="#2563eb"/>
+<polyline points="502.0,268.0 550.7,268.0 599.3,268.0 794.0,58.0" fill="none" stroke="#2563eb" stroke-width="2"/>
+<rect x="590" y="296" width="10" height="4" fill="#2563eb"/>
+<text x="604" y="301" font-size="8.5" fill="#374151">gptq</text>
+<circle cx="502.0" cy="268.0" r="3" fill="#059669"/>
+<circle cx="550.7" cy="268.0" r="3" fill="#059669"/>
+<circle cx="599.3" cy="268.0" r="3" fill="#059669"/>
+<circle cx="794.0" cy="58.0" r="3" fill="#059669"/>
+<polyline points="502.0,268.0 550.7,268.0 599.3,268.0 794.0,58.0" fill="none" stroke="#059669" stroke-width="2"/>
+<rect x="702" y="296" width="10" height="4" fill="#059669"/>
+<text x="716" y="301" font-size="8.5" fill="#374151">quarot</text>
+<circle cx="502.0" cy="268.0" r="3" fill="#d97706"/>
+<circle cx="550.7" cy="268.0" r="3" fill="#d97706"/>
+<circle cx="599.3" cy="268.0" r="3" fill="#d97706"/>
+<circle cx="794.0" cy="58.0" r="3" fill="#d97706"/>
+<polyline points="502.0,268.0 550.7,268.0 599.3,268.0 794.0,58.0" fill="none" stroke="#d97706" stroke-width="2"/>
+<rect x="478" y="312" width="10" height="4" fill="#d97706"/>
+<text x="492" y="317" font-size="8.5" fill="#374151">rtn_group</text>
+<circle cx="502.0" cy="268.0" r="3" fill="#7c3aed"/>
+<circle cx="550.7" cy="268.0" r="3" fill="#7c3aed"/>
+<circle cx="599.3" cy="268.0" r="3" fill="#7c3aed"/>
+<circle cx="794.0" cy="58.0" r="3" fill="#7c3aed"/>
+<polyline points="502.0,268.0 550.7,268.0 599.3,268.0 794.0,58.0" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<rect x="590" y="312" width="10" height="4" fill="#7c3aed"/>
+<text x="604" y="317" font-size="8.5" fill="#374151">rtn_tensor</text>
+<circle cx="502.0" cy="268.0" r="3" fill="#dc2626"/>
+<circle cx="550.7" cy="268.0" r="3" fill="#dc2626"/>
+<circle cx="599.3" cy="268.0" r="3" fill="#dc2626"/>
+<circle cx="794.0" cy="58.0" r="3" fill="#dc2626"/>
+<polyline points="502.0,268.0 550.7,268.0 599.3,268.0 794.0,58.0" fill="none" stroke="#dc2626" stroke-width="2"/>
+<rect x="702" y="312" width="10" height="4" fill="#dc2626"/>
+<text x="716" y="317" font-size="8.5" fill="#374151">smoothquant</text>
+</svg>
