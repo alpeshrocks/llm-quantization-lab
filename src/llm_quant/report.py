@@ -109,11 +109,37 @@ def _format_sensitivity_table(records: list[InferenceContractRecord]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _format_colab_table(records: list[InferenceContractRecord]) -> str:
+    lines = [
+        "| Model | GPU | Method | Bits | PPL | JSON | Tool | Needle | Peak VRAM (MiB) |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for rec in records:
+        q = rec.quality
+        ppl = f"{q.perplexity:.3f}" if q and q.perplexity is not None else "n/a"
+        j_rate = f"{q.json_valid_rate:.2f}" if q and q.json_valid_rate is not None else "n/a"
+        t_rate = (
+            f"{q.tool_arg_exact_rate:.2f}" if q and q.tool_arg_exact_rate is not None else "n/a"
+        )
+        n_rate = f"{q.needle_recall:.2f}" if q and q.needle_recall is not None else "n/a"
+        vram = (
+            f"{rec.memory.peak_ram_mb:.0f}"
+            if rec.memory and rec.memory.peak_ram_mb is not None
+            else "n/a"
+        )
+        lines.append(
+            f"| `{rec.model.name}` | `{rec.hardware.chip_or_gpu}` | `{rec.config.method}` | "
+            f"{rec.model.weight_bits:.0f} | {ppl} | {j_rate} | {t_rate} | {n_rate} | {vram} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def build_summary_markdown(
     *,
     bench_records: list[InferenceContractRecord],
     cliff_records: list[InferenceContractRecord],
     sens_records: list[InferenceContractRecord],
+    colab_records: list[InferenceContractRecord] | None = None,
 ) -> str:
     """Render concise Markdown tables shared by RESULTS.md and README.md."""
     parts: list[str] = []
@@ -137,13 +163,21 @@ def build_summary_markdown(
     parts.append("### Mixed-Precision Allocation (`results/sensitivity.jsonl`)\n")
     parts.append(_format_sensitivity_table(sens_records))
 
-    parts.append("### Not yet run (Colab Pro GPU)\n")
-    parts.append(
-        "Pretrained-LLM measurements on ungated `Qwen/Qwen2.5-1.5B-Instruct` and "
-        "`Qwen/Qwen2.5-7B-Instruct` have not been run in this offline environment. "
-        "Run on Colab Pro L4/A100 with:\n"
-    )
-    parts.append(COLAB_COMMANDS + "\n")
+    if colab_records:
+        parts.append("### Measured on Colab Pro GPU (Real Open-Weight Models)\n")
+        parts.append(
+            "Real GPU runs from `results/colab/*.jsonl` (`is_simulated=false`). "
+            "Kept separate from the local synthetic tables above.\n"
+        )
+        parts.append(_format_colab_table(colab_records))
+    else:
+        parts.append("### Not yet run (Colab Pro GPU)\n")
+        parts.append(
+            "Pretrained-LLM measurements on ungated `Qwen/Qwen2.5-1.5B-Instruct` and "
+            "`Qwen/Qwen2.5-7B-Instruct` have not been run in this offline environment. "
+            "Run on Colab Pro L4/A100 with:\n"
+        )
+        parts.append(COLAB_COMMANDS + "\n")
     return "\n".join(parts)
 
 
@@ -344,11 +378,17 @@ def generate_reports(
     bench_records = _load_optional(results_dir / "benchmark.jsonl")
     cliff_records = _load_optional(results_dir / "cliff.jsonl")
     sens_records = _load_optional(results_dir / "sensitivity.jsonl")
+    colab_dir = results_dir / "colab"
+    colab_records: list[InferenceContractRecord] = []
+    if colab_dir.is_dir():
+        for jsonl_file in sorted(colab_dir.glob("*.jsonl")):
+            colab_records.extend(read_records(jsonl_file))
 
     summary_md = build_summary_markdown(
         bench_records=bench_records,
         cliff_records=cliff_records,
         sens_records=sens_records,
+        colab_records=colab_records,
     )
 
     results_md = results_dir / "RESULTS.md"

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import time
 import uuid
 from pathlib import Path
@@ -39,6 +40,7 @@ from llm_quant.export import QuantizedLayerPayload, export_quantized
 CALIB_PROMPTS = [
     '{"tool": "get_weather", "args": {"city": "Seattle", "units": "celsius"}}',
     '{"tool": "query_sales", "args": {"region": "EMEA", "quarter": "Q3"}}',
+    '{"tool": "create_ticket", "args": {"priority": "high", "owner": "infra"}}',
     (
         "Explain why post-training quantization shifts outlier channels "
         "between activations and weights."
@@ -46,18 +48,62 @@ CALIB_PROMPTS = [
     "Write a Python function that parses a JSON line and checks required integer fields.",
 ]
 
-EVAL_PROMPTS = [
+# (kind, prompt, expected_json_or_substring)
+EVAL_PROMPTS: list[tuple[str, str, str]] = [
     (
-        "Return only a JSON object with keys city and unit for Seattle in celsius.",
+        "json",
+        "Return only a valid JSON object with keys city and unit for Seattle in celsius.",
         '{"city": "Seattle", "unit": "celsius"}',
     ),
     (
-        "Return only a JSON object with keys service and status for billing ok.",
+        "json",
+        "Return only a valid JSON object with keys service and status for billing ok.",
         '{"service": "billing", "status": "ok"}',
     ),
     (
-        "Remember code KEY-7391. Return only the code.",
+        "json",
+        "Return only a valid JSON object with keys env and replicas for prod with 3.",
+        '{"env": "prod", "replicas": 3}',
+    ),
+    (
+        "tool",
+        (
+            "Output only a JSON tool call with keys name and arguments "
+            "to call get_weather with city=Tokyo and units=celsius."
+        ),
+        '{"name": "get_weather", "arguments": {"city": "Tokyo", "units": "celsius"}}',
+    ),
+    (
+        "tool",
+        (
+            "Output only a JSON tool call with keys name and arguments "
+            "to call query_sales with region=APAC and quarter=Q4."
+        ),
+        '{"name": "query_sales", "arguments": {"region": "APAC", "quarter": "Q4"}}',
+    ),
+    (
+        "tool",
+        (
+            "Output only a JSON tool call with keys name and arguments "
+            "to call scale_service with service=api and replicas=5."
+        ),
+        '{"name": "scale_service", "arguments": {"service": "api", "replicas": 5}}',
+    ),
+    (
+        "needle",
+        (
+            "Archive note: alpha=12 beta=94 gamma=31. Secret verification code is KEY-7391. "
+            "delta=58 epsilon=42. Return only the secret verification code."
+        ),
         "KEY-7391",
+    ),
+    (
+        "needle",
+        (
+            "Log summary: host=db-01 region=us-west backup_token=TKN-4820 latency_ms=14. "
+            "Return only the backup_token value."
+        ),
+        "TKN-4820",
     ),
 ]
 
@@ -103,8 +149,33 @@ def _import_transformers() -> tuple[Any, Any]:
     return AutoModelForCausalLM, AutoTokenizer
 
 
+def _format_prompt(tokenizer: Any, prompt: str) -> str:
+    if getattr(tokenizer, "chat_template", None):
+        messages = [
+            {"role": "system", "content": "Follow the formatting instruction exactly."},
+            {"role": "user", "content": prompt},
+        ]
+        try:
+            rendered: str = tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True
+            )
+            return rendered
+        except Exception:
+            return prompt
+    return prompt
+
+
+def _strip_code_fence(text: str) -> str:
+    stripped = text.strip()
+    match = re.match(r"^```(?:json)?\s*(.*?)\s*```$", stripped, flags=re.DOTALL | re.IGNORECASE)
+    return match.group(1).strip() if match else stripped
+
+
 def _capture_linear_inputs(
-    model: nn.Module, inputs: dict[str, torch.Tensor]
+    model: nn.Module,
+    inputs: dict[str, torch.Tensor],
+    *,
+    max_tokens: int = 256,
 ) -> dict[str, torch.Tensor]:
     captured: dict[str, torch.Tensor] = {}
     handles = []
@@ -116,9 +187,11 @@ def _capture_linear_inputs(
                     x = inp[0].detach().to(device="cpu", dtype=torch.float32)
                     x_2d = x.reshape(-1, x.shape[-1])
                     if layer_name not in captured:
-                        captured[layer_name] = x_2d
-                    else:
-                        captured[layer_name] = torch.cat([captured[layer_name], x_2d], dim=0)[:512]
+                        captured[layer_name] = x_2d[:max_tokens]
+                    elif captured[layer_name].shape[0] < max_tokens:
+                        captured[layer_name] = torch.cat([captured[layer_name], x_2d], dim=0)[
+                            :max_tokens
+                        ]
 
                 return _hook
 
@@ -136,49 +209,73 @@ def _evaluate_model(
     model: nn.Module,
     tokenizer: Any,
     device: str,
-) -> tuple[float, float, float, float, float]:
-    # Perplexity on held-out calibration/eval text
-    eval_text = " ".join(p for p, _ in EVAL_PROMPTS)
+) -> tuple[float, float, float, float, float, float]:
+    eval_text = " ".join(p for _, p, _ in EVAL_PROMPTS)
     enc = tokenizer(eval_text, return_tensors="pt").to(device)
     with torch.no_grad():
         out = model(**enc, labels=enc["input_ids"])
         ppl = float(math.exp(min(float(out.loss.item()), 20.0)))
 
-    json_hits = 0
+    json_total = 0
+    json_raw_hits = 0
+    json_fenced_hits = 0
+    tool_total = 0
     tool_hits = 0
+    needle_total = 0
     needle_hits = 0
     ttfts: list[float] = []
 
-    for idx, (prompt, expected) in enumerate(EVAL_PROMPTS):
-        prompt_enc = tokenizer(prompt, return_tensors="pt").to(device)
+    for kind, prompt, expected in EVAL_PROMPTS:
+        formatted = _format_prompt(tokenizer, prompt)
+        prompt_enc = tokenizer(formatted, return_tensors="pt").to(device)
+        if device == "cuda":
+            torch.cuda.synchronize()
         t0 = time.perf_counter()
         with torch.no_grad():
             gen = model.generate(
                 **prompt_enc,
-                max_new_tokens=32,
+                max_new_tokens=64,
                 do_sample=False,
                 pad_token_id=tokenizer.eos_token_id,
             )
-        dt_ms = (time.perf_counter() - t0) * 1000.0
-        ttfts.append(dt_ms)
+        if device == "cuda":
+            torch.cuda.synchronize()
+        ttfts.append((time.perf_counter() - t0) * 1000.0)
         reply = tokenizer.decode(
             gen[0][prompt_enc["input_ids"].shape[1] :], skip_special_tokens=True
         ).strip()
-        if idx in (0, 1):
+
+        if kind in ("json", "tool"):
+            json_total += 1
             try:
-                parsed = json.loads(reply)
-                if isinstance(parsed, dict):
-                    json_hits += 1
-                    if parsed == json.loads(expected):
-                        tool_hits += 1
+                raw_parsed = json.loads(reply)
+                if isinstance(raw_parsed, dict):
+                    json_raw_hits += 1
             except json.JSONDecodeError:
                 pass
-        else:
+            cleaned = _strip_code_fence(reply)
+            parsed: Any = None
+            try:
+                parsed = json.loads(cleaned)
+                if isinstance(parsed, dict):
+                    json_fenced_hits += 1
+            except json.JSONDecodeError:
+                parsed = None
+            if kind == "tool":
+                tool_total += 1
+                if isinstance(parsed, dict) and parsed == json.loads(expected):
+                    tool_hits += 1
+        elif kind == "needle":
+            needle_total += 1
             if expected in reply:
                 needle_hits += 1
 
     ttft_med = sorted(ttfts)[len(ttfts) // 2]
-    return ppl, json_hits / 2.0, tool_hits / 2.0, float(needle_hits), ttft_med
+    json_rate = json_fenced_hits / max(1, json_total)
+    json_raw_rate = json_raw_hits / max(1, json_total)
+    tool_rate = tool_hits / max(1, tool_total)
+    needle_rate = needle_hits / max(1, needle_total)
+    return ppl, json_rate, json_raw_rate, tool_rate, needle_rate, ttft_med
 
 
 def main() -> int:
@@ -191,6 +288,7 @@ def main() -> int:
     )
     parser.add_argument("--bits", type=int, nargs="+", default=[4, 8])
     parser.add_argument("--group-size", type=int, default=64)
+    parser.add_argument("--max-calib-tokens", type=int, default=256)
     parser.add_argument("--output-dir", default="results/colab")
     parser.add_argument("--export-dir", default="")
     args = parser.parse_args()
@@ -203,6 +301,8 @@ def main() -> int:
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     jsonl_path = out_dir / f"{args.model.replace('/', '__')}.jsonl"
+    if jsonl_path.exists():
+        jsonl_path.unlink()
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     if tokenizer.pad_token is None:
@@ -210,82 +310,91 @@ def main() -> int:
     calib_enc = tokenizer(CALIB_PROMPTS, return_tensors="pt", padding=True).to(device)
     run_id = f"colab-{uuid.uuid4().hex[:8]}"
 
+    # Capture calibration inputs once from the clean FP16 reference model on GPU.
+    base_model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=dtype).to(device)
+    base_model.eval()
+    params_m = sum(p.numel() for p in base_model.parameters()) / 1e6
+    layer_inputs = _capture_linear_inputs(base_model, calib_enc, max_tokens=args.max_calib_tokens)
+    del base_model
+    if device == "cuda":
+        torch.cuda.empty_cache()
+
     for method in args.methods:
         bit_list = [16] if method == "fp16" else args.bits
         for bits in bit_list:
+            if device == "cuda":
+                torch.cuda.reset_peak_memory_stats()
             model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=dtype).to(device)
             model.eval()
-            params_m = sum(p.numel() for p in model.parameters()) / 1e6
             export_payloads: list[QuantizedLayerPayload] = []
 
             if method != "fp16":
-                layer_inputs = _capture_linear_inputs(model, calib_enc)
                 with torch.no_grad():
                     for name, module in model.named_modules():
                         if not isinstance(module, nn.Linear) or name not in layer_inputs:
                             continue
-                        w_cpu = module.weight.detach().to(device="cpu", dtype=torch.float32)
-                        x_cpu = layer_inputs[name]
+                        w_dev = module.weight.detach().to(device=device, dtype=torch.float32)
+                        x_dev = layer_inputs[name].to(device=device, dtype=torch.float32)
                         smooth_np = None
                         mse = 0.0
                         if method == "rtn":
                             res = quantize_rtn(
-                                w_cpu,
+                                w_dev,
                                 bits=bits,
                                 granularity="per_group",
                                 group_size=args.group_size,
                             )
                             deq = res.dequantized
-                            scale_np = res.scales.numpy()
-                            y_ref = x_cpu @ w_cpu.T
-                            mse = float((y_ref - (x_cpu @ deq.T)).pow(2).mean().item())
+                            scale_np = res.scales.detach().cpu().numpy()
+                            y_ref = x_dev @ w_dev.T
+                            mse = float((y_ref - (x_dev @ deq.T)).pow(2).mean().item())
                         elif method == "smoothquant":
                             res_sq = smoothquant_quantize(
-                                w_cpu,
-                                x_cpu,
+                                w_dev,
+                                x_dev,
                                 bits=bits,
                                 act_bits=bits,
                                 granularity="per_channel",
                             )
                             deq = res_sq.dequantized
-                            scale_np = res_sq.scales.numpy()
-                            smooth_np = res_sq.smooth_scales.numpy()
+                            scale_np = res_sq.scales.detach().cpu().numpy()
+                            smooth_np = res_sq.smooth_scales.detach().cpu().numpy()
                             mse = res_sq.mse
                         elif method == "awq":
                             res_awq = awq_quantize(
-                                w_cpu,
-                                x_cpu,
+                                w_dev,
+                                x_dev,
                                 bits=bits,
                                 granularity="per_group",
                                 group_size=args.group_size,
                                 n_grid=10,
                             )
                             deq = res_awq.dequantized
-                            scale_np = res_awq.scales.numpy()
-                            smooth_np = res_awq.smooth_scales.numpy()
+                            scale_np = res_awq.scales.detach().cpu().numpy()
+                            smooth_np = res_awq.smooth_scales.detach().cpu().numpy()
                             mse = res_awq.mse
                         elif method == "gptq":
                             res_gptq = gptq_quantize(
-                                w_cpu,
-                                x_cpu,
+                                w_dev,
+                                x_dev,
                                 bits=bits,
                                 group_size=args.group_size,
                                 block_size=128,
                             )
                             deq = res_gptq.dequantized
-                            scale_np = res_gptq.scales.numpy()
+                            scale_np = res_gptq.scales.detach().cpu().numpy()
                             mse = res_gptq.mse
                         elif method == "quarot":
                             res_qr = quarot_quantize(
-                                w_cpu,
-                                x_cpu,
+                                w_dev,
+                                x_dev,
                                 bits=bits,
                                 act_bits=bits,
                                 granularity="per_group",
                                 group_size=args.group_size,
                             )
                             deq = res_qr.dequantized
-                            scale_np = res_qr.scales.numpy()
+                            scale_np = res_qr.scales.detach().cpu().numpy()
                             mse = res_qr.mse
                         else:
                             raise ValueError(f"Unknown method: {method}")
@@ -295,7 +404,7 @@ def main() -> int:
                             export_payloads.append(
                                 QuantizedLayerPayload(
                                     name=name,
-                                    weight=deq.numpy().astype("float32"),
+                                    weight=deq.detach().cpu().numpy().astype("float32"),
                                     scale=scale_np.astype("float32"),
                                     smooth=(
                                         smooth_np.astype("float32")
@@ -321,7 +430,7 @@ def main() -> int:
                         layers=export_payloads,
                     )
 
-            ppl, json_rate, tool_rate, needle_rate, ttft_ms = _evaluate_model(
+            ppl, json_rate, json_raw_rate, tool_rate, needle_rate, ttft_ms = _evaluate_model(
                 model, tokenizer, device
             )
             peak_ram = (
@@ -343,7 +452,10 @@ def main() -> int:
                     calibration_source="colab_prompts",
                     context_len=int(calib_enc["input_ids"].shape[1]),
                     batch_size=len(CALIB_PROMPTS),
-                    extra={"group_size": args.group_size},
+                    extra={
+                        "group_size": args.group_size,
+                        "json_strict_raw_rate": round(json_raw_rate, 4),
+                    },
                 ),
                 quality=QualityMetrics(
                     suite="colab-behavioral/v1",
@@ -364,7 +476,8 @@ def main() -> int:
             append_record(jsonl_path, record)
             print(
                 f"[{method} {bits}b] ppl={ppl:.3f} json={json_rate:.2f} "
-                f"tool={tool_rate:.2f} needle={needle_rate:.2f}"
+                f"(raw={json_raw_rate:.2f}) tool={tool_rate:.2f} "
+                f"needle={needle_rate:.2f} peak_vram_mb={peak_ram or 0:.0f}"
             )
             del model
             if device == "cuda":
