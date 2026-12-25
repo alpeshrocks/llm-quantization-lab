@@ -88,16 +88,23 @@ Perplexity, KL divergence, and top-1 flip rate come from actual quantized PyTorc
 | 4.50 | 4.471 | kl | 72.1% | 0.08556 | 0/4/15/6 |
 | 4.50 | 4.471 | mse | 72.1% | 2.00918 | 0/0/21/4 |
 
-### Not yet run (Colab Pro GPU)
+### Measured on Colab Pro GPU (Real Open-Weight Models)
 
-Pretrained-LLM measurements on ungated `Qwen/Qwen2.5-1.5B-Instruct` and `Qwen/Qwen2.5-7B-Instruct` have not been run in this offline environment. Run on Colab Pro L4/A100 with:
+Real GPU runs from `results/colab/*.jsonl` (`is_simulated=false`). Kept separate from the local synthetic tables above.
 
-```bash
-# On Colab Pro (L4 or A100):
-pip install -e ".[colab]"
-python scripts/run_colab.py --model Qwen/Qwen2.5-1.5B-Instruct --bits 4 8 --output-dir results/colab
-python scripts/run_colab.py --model Qwen/Qwen2.5-7B-Instruct --bits 4 8 --output-dir results/colab
-```
+| Model | GPU | Method | Bits | PPL | JSON | Tool | Needle | Peak VRAM (MiB) |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `fp16` | 16 | 19.358 | 1.00 | 1.00 | 1.00 | 3254 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `rtn` | 4 | 21.409 | 1.00 | 0.67 | 1.00 | 3379 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `rtn` | 8 | 19.365 | 1.00 | 1.00 | 1.00 | 3524 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `smoothquant` | 4 | 53.303 | 0.00 | 0.00 | 0.50 | 3524 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `smoothquant` | 8 | 19.541 | 1.00 | 1.00 | 1.00 | 3590 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `awq` | 4 | 23.306 | 1.00 | 0.67 | 1.00 | 3590 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `awq` | 8 | 19.413 | 1.00 | 1.00 | 1.00 | 3656 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `gptq` | 4 | 22.786 | 0.83 | 0.67 | 1.00 | 7782 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `gptq` | 8 | 19.349 | 1.00 | 1.00 | 1.00 | 7782 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `quarot` | 4 | 22.727 | 0.67 | 0.00 | 1.00 | 4024 |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `Tesla T4` | `quarot` | 8 | 19.316 | 1.00 | 1.00 | 1.00 | 4024 |
 
 <!-- results:end -->
 
